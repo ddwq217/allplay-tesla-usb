@@ -230,6 +230,11 @@ chmod 755 "$BASE/restart_media.sh" "$BASE/bin/"* "$BASE/inject/"* || fail "chmod
 report "INSTALLED_TO=$BASE"
 say "release installed; restarting qtcar"
 
+_old_rootd_lines=0
+if [ -f "$BASE/rootd.log" ]; then
+    _old_rootd_lines=$(wc -l <"$BASE/rootd.log" 2>/dev/null || echo 0)
+fi
+
 sv restart qtcar || fail "sv restart qtcar failed"
 sync
 sleep 2
@@ -245,10 +250,10 @@ _n=0
 while [ "$_n" -lt 60 ]; do
     _r="$BASE/rootd.log"
     if [ -f "$_r" ] && \
-       grep -q 'input peers registered' "$_r" && \
-       grep -q 'vehicle inputs two-way link ready' "$_r" && \
-       grep -Eq 'launcher injected into QtCar pid=[0-9]+' "$_r" && \
-       grep -q 'QtCar factory AppArmor restored and verified' "$_r"; then
+       tail -n "+$((_old_rootd_lines + 1))" "$_r" | grep -q 'input peers registered' && \
+       tail -n "+$((_old_rootd_lines + 1))" "$_r" | grep -q 'vehicle inputs two-way link ready' && \
+       tail -n "+$((_old_rootd_lines + 1))" "$_r" | grep -Eq 'launcher injected into QtCar pid=[0-9]+' && \
+       tail -n "+$((_old_rootd_lines + 1))" "$_r" | grep -q 'QtCar factory AppArmor restored and verified'; then
         break
     fi
     _n=$((_n + 1))
@@ -261,7 +266,7 @@ for _check in \
     'vehicle inputs two-way link ready' \
     'launcher injected into QtCar pid=' \
     'QtCar factory AppArmor restored and verified'; do
-    if grep -Fq "$_check" "$BASE/rootd.log" 2>/dev/null; then
+    if [ -f "$BASE/rootd.log" ] && tail -n "+$((_old_rootd_lines + 1))" "$BASE/rootd.log" 2>/dev/null | grep -Fq "$_check"; then
         say "rootd.log marker OK: $_check"
         report "LOG_OK=$_check"
     else
