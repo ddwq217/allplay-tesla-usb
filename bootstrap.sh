@@ -9,7 +9,7 @@ set -u
 BASE=/tmp/allplay-tesla
 REPORT=/home/tesla/allplay-usb-status.txt
 LOG=/tmp/allplay-usb-bootstrap.log
-PKG_SHA256="3d32daae298ef10fce08805a51cdc01135b9f74d47b36918151559f3db62e853"
+PKG_SHA256="d39dab27e7dd36128ae02a2845e5ec94613a78593dd403f3c3a7f6cc372520a4"
 RAW_BASE="${ALLPLAY_RAW_BASE:-https://raw.githubusercontent.com/ddwq217/allplay-tesla-usb/main}"
 PKG_URL="$RAW_BASE/packages/allplay-tesla-deploy.tar.gz"
 
